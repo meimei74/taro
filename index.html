@@ -165,15 +165,56 @@ h2 { font-size: 1.15rem; margin: 24px 0 10px; }
   width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
   display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; flex: none;
 }
-.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.topic-picker { margin-bottom: 4px; }
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 14px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface);
+  font-size: 0.94rem; font-weight: 600;
+  transition: border-color .2s, background .2s, box-shadow .2s, transform .12s;
+}
+.cat-btn:active { transform: scale(0.97); }
+.cat-btn, .chip { min-height: 44px; }   /* 터치 영역 최소 44px */
+.topic-hint { margin: 8px 2px 0; }
+/* 주제 없이 시작을 누르면 분야 영역을 잠깐 강조 (모션을 꺼도 테두리는 보임) */
+/* outline 대신 box-shadow: 구형 Safari에서도 둥근 모서리를 따름 */
+.topic-picker.nudge .cat-tabs { border-radius: 14px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); animation: catNudge .5s ease 2; }
+@keyframes catNudge { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 10px var(--accent-soft); } }
+.cat-btn .cat-arrow { font-size: 0.72rem; color: var(--muted); transition: transform .22s ease; margin-left: 2px; }
+.cat-btn.open { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.cat-btn.open .cat-arrow { color: var(--accent); transform: rotate(180deg); }
+.cat-btn.has-pick::after {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); flex: none; margin-left: 1px;
+}
+.topic-sub-wrap {
+  display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: 0;
+  transition: grid-template-rows .26s cubic-bezier(.2, .8, .2, 1), opacity .22s ease, margin-top .26s ease;
+}
+.topic-sub-wrap.open { grid-template-rows: 1fr; opacity: 1; margin-top: 10px; }
+.topic-sub-inner { overflow: hidden; min-height: 0; }
+.topic-sub-wrap:not(.open) .topic-sub-inner { visibility: hidden; }
+.topic-sub-box {
+  padding: 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
 .chip {
-  display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 12px;
-  border: 1px solid var(--line); background: var(--surface); text-align: left; font-size: 0.95rem;
+  display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); text-align: left; font-size: 0.94rem;
+}
+.topic-sub-box .chip { background: rgba(255, 255, 255, 0.04); }
+@media (max-width: 520px) {
+  .cat-tabs { gap: 7px; }
+  .cat-btn { padding: 9px 12px; font-size: 0.88rem; }
+  .topic-sub-box { padding: 10px; }
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .chip { padding: 10px; font-size: 0.88rem; gap: 6px; }
 }
 /* 상담자용 전용 요소: 상담자용이 아닐 때만 숨김 (.switch 의 display:flex 보다 우선해야 해서 !important) */
 body:not([data-mode="counselor"]) .counselor-only { display: none !important; }
-.topic-cat { grid-column: 1 / -1; font-size: .8rem; font-weight: 700; color: var(--accent); margin: 8px 2px -2px; letter-spacing: .03em; }
-.topic-cat:first-child { margin-top: 0; }
 .chip.on { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .input {
   width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
@@ -555,7 +596,17 @@ html.motion-off .deck-card.spin { animation: none; }
     <!-- 2. 준비: 주제·질문·스프레드 -->
     <section class="screen" id="setup">
       <h2 class="step"><span>1</span>어떤 고민인가요?</h2>
-      <div class="chips" id="topicList"></div>
+      <div class="topic-picker">
+        <div class="cat-tabs" id="topicCats" role="group" aria-label="고민 분야"></div>
+        <p class="hint topic-hint" id="topicHint"></p>
+        <div class="topic-sub-wrap" id="topicSubWrap" aria-hidden="true">
+          <div class="topic-sub-inner">
+            <div class="topic-sub-box">
+              <div class="chips" id="topicList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div id="birthBox" class="panel hidden">
         <label class="field-label" for="birthY">생년월일 (양력)</label>
@@ -1924,7 +1975,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
 
   // ---------- 상태 ----------
   const S = {
-    mode: null, topic: null, spread: null, question: '', client: '',
+    mode: null, topic: null, openCat: null, spread: null, question: '', client: '',
     reversedOn: false, brief: false, birth: '',
     deck: [], picks: [], cpicks: null, flipped: new Set(), result: null, unlocked: false,
     deckType: 'all', extraUsed: false,
@@ -2075,7 +2126,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     if (mode === 'counselor' && !(await requirePin('상담자용 잠금'))) return;
     S.mode = mode;
     document.body.dataset.mode = mode;
-    S.topic = null; S.spread = null; resetSession();
+    S.topic = null; S.openCat = null; S.spread = null; resetSession();
     $('#question').value = ''; $('#clientInfo').value = '';
     $('#choiceA').value = ''; $('#choiceB').value = ''; S.choiceA = ''; S.choiceB = '';
     BIRTH_FIELDS.forEach(s => { $(s).value = ''; });
@@ -2091,16 +2142,86 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
   function availableSpreads() {
     return SPREADS.filter(s => S.mode !== 'student' || s.student);
   }
-  function renderSetup() {
+  const CAT_ICON = { '관계': '🤝', '애정': '💗', '학업·진로·일': '📚', '생활·건강': '🌿', '마음': '💭', '선택·흐름': '⚖️', '기타': '✨' };
+  function visibleTopics() {
+    return TOPICS.filter(t => S.mode !== 'student' || t.student);
+  }
+  function updateCatStates() {
+    $$('#topicCats .cat-btn').forEach(b => {
+      const open = b.dataset.cat === S.openCat;
+      const hasPick = !!(S.topic && S.topic.cat === b.dataset.cat);
+      b.classList.toggle('open', open);
+      b.classList.toggle('has-pick', hasPick);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    updateTopicHint();
+  }
+  // 분야 아래 안내: 처음엔 사용법, 고른 뒤엔 고른 주제 (항상 한 줄이라 아래 영역이 튀지 않음)
+  function updateTopicHint() {
+    $('#topicHint').textContent = !S.topic
+      ? '분야를 누르면 자세한 주제가 나와요.'
+      : `고른 주제: ${S.topic.icon} ${S.topic.name}` + (S.openCat !== S.topic.cat ? ` (${S.topic.cat})` : '');
+  }
+  // 주제 없이 시작을 누르면 분야 영역으로 이동해 잠깐 강조 (연타해도 강조가 중간에 끊기지 않게)
+  let nudgeT;
+  function nudgeTopics() {
+    const p = $('.topic-picker');
+    p.scrollIntoView({ behavior: M.ON ? 'smooth' : 'auto', block: 'center' });
+    p.classList.remove('nudge'); void p.offsetWidth; p.classList.add('nudge');
+    clearTimeout(nudgeT);
+    nudgeT = setTimeout(() => p.classList.remove('nudge'), 1400);
+  }
+  let subAnim = null; // 진행 중인 세부 패널 높이 전환
+  function renderSubTopics(animate) {
+    const wrap = $('#topicSubWrap');
     const tl = $('#topicList');
-    const topics = TOPICS.filter(t => S.mode !== 'student' || t.student);
-    tl.innerHTML = TOPIC_CATS.map(cat => {
-      const list = topics.filter(t => t.cat === cat);
-      if (!list.length) return '';
-      return `<div class="topic-cat">${esc(cat)}</div>` + list.map(t =>
-        `<button class="chip ${S.topic && S.topic.id === t.id ? 'on' : ''}" data-topic="${t.id}"><span>${t.icon}</span>${esc(t.name)}</button>`).join('');
+    const cat = S.openCat;
+    const list = cat ? visibleTopics().filter(t => t.cat === cat) : [];
+    const inner = wrap.querySelector('.topic-sub-inner');
+    if (!list.length) {
+      if (subAnim) { subAnim.cancel(); subAnim = null; } // 높이 전환 중에 접으면 남은 높이가 0fr 축소와 겹치지 않게
+      wrap.classList.remove('open');
+      wrap.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    // 열린 채로 다른 분야로 바뀌면 항목 수가 달라도 높이가 부드럽게 이어지도록 (이전 높이 → 새 높이)
+    const wasOpen = wrap.classList.contains('open');
+    const before = wasOpen ? inner.offsetHeight : 0; // 전환 중이면 지금 보이는 높이에서 시작
+    if (subAnim) { subAnim.cancel(); subAnim = null; } // 새 높이를 잴 때 이전 전환의 중간 높이가 섞이지 않게
+    tl.innerHTML = list.map(t => {
+      const on = !!(S.topic && S.topic.id === t.id);
+      return `<button class="chip ${on ? 'on' : ''}" data-topic="${t.id}" aria-pressed="${on}"><span>${t.icon}</span>${esc(t.name)}</button>`;
     }).join('');
     tl.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => pickTopic(b.dataset.topic));
+    wrap.classList.add('open');
+    wrap.setAttribute('aria-hidden', 'false');
+    if (animate && wasOpen && M.ON && inner.animate) {
+      const after = inner.offsetHeight;
+      if (before && after !== before) {
+        subAnim = inner.animate([{ height: before + 'px' }, { height: after + 'px' }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+        const a = subAnim;
+        a.onfinish = a.oncancel = () => { if (subAnim === a) subAnim = null; };
+      }
+    }
+    if (animate) M.stagger($$('#topicList .chip'), { delay: 28, y: 8, duration: 280 });
+  }
+  function toggleCategory(cat) {
+    S.openCat = S.openCat === cat ? null : cat;
+    updateCatStates();
+    renderSubTopics(true);
+  }
+  function renderSetup() {
+    const topics = visibleTopics();
+    const cats = TOPIC_CATS.filter(cat => topics.some(t => t.cat === cat));
+    if (S.topic && cats.includes(S.topic.cat)) S.openCat = S.topic.cat;
+    else if (S.openCat && !cats.includes(S.openCat)) S.openCat = null;
+
+    const tc = $('#topicCats');
+    tc.innerHTML = cats.map(cat =>
+      `<button class="cat-btn" aria-controls="topicSubWrap" aria-expanded="false" data-cat="${esc(cat)}"><span>${CAT_ICON[cat] || '•'}</span>${esc(cat)}<span class="cat-arrow" aria-hidden="true">▾</span></button>`).join('');
+    tc.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => toggleCategory(b.dataset.cat));
+    updateCatStates();
+    renderSubTopics(false);
 
     const sel = $('#spread');
     const avail = availableSpreads();
@@ -2115,11 +2236,16 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     $('#choiceA').oninput = $('#choiceB').oninput = () => renderSpreadPreview(false);
     updateSetupVisibility();
     renderSpreadPreview();
-    M.stagger($$('#topicList .chip'), { delay: 35, y: 12 });
+    M.stagger($$('#topicCats .cat-btn'), { delay: 30, y: 10 });
   }
   function pickTopic(id) {
     S.topic = TOPICS.find(t => t.id === id);
-    $$('#topicList .chip').forEach(c => c.classList.toggle('on', c.dataset.topic === id));
+    if (S.topic) S.openCat = S.topic.cat;
+    updateCatStates();
+    $$('#topicList .chip').forEach(c => {
+      const on = c.dataset.topic === id;
+      c.classList.toggle('on', on); c.setAttribute('aria-pressed', on);
+    });
     M.pop($(`#topicList .chip[data-topic="${id}"]`), 1.06);
     if (S.topic.spread) {
       S.spread = SPREADS.find(s => s.id === S.topic.spread);
@@ -2275,7 +2401,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
   }
 
   $('#btnStart').onclick = async () => {
-    if (!S.topic) { toast('고민 주제를 먼저 골라 주세요'); return; }
+    if (!S.topic) { toast('고민 주제를 먼저 골라 주세요'); nudgeTopics(); return; }
     S.question = $('#question').value.trim();
     S.client = $('#clientInfo').value.trim();
     S.reversedOn = $('#optReversed').checked;
@@ -3321,7 +3447,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
   // ---------- 시작 ----------
   applyFont();
   M.starfield();
-  M.ripples('.btn, .chip, .mode-card, .mode-switch');
+  M.ripples('.btn, .chip, .cat-btn, .mode-card, .mode-switch');
   $$('.mode-card').forEach(b => M.tilt(b, 10));
   document.documentElement.style.setProperty('--back-img', `url("${BACK}")`);
   $$('img[data-card]').forEach(im => { im.src = im.dataset.card === 'back' ? BACK : CARDS[Number(im.dataset.card)].img; });
