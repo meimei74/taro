@@ -452,7 +452,10 @@ details.panel summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; 
 .box h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); display: flex; align-items: center; gap: 8px; }
 .box p { margin: 0; }
 .box.lead { background: linear-gradient(160deg, var(--accent-soft), var(--surface)); border-color: var(--accent); }
-.card-read { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: start; }
+.card-read { display: flex; flex-direction: column; gap: 10px; }
+.card-top { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: start; }
+.card-meta, .card-body { min-width: 0; }
+.card-body .pic-read { margin-top: 0; }
 .thumb { width: 72px; aspect-ratio: var(--card-ratio); border-radius: 6px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card-read .pos { font-size: 0.8rem; color: var(--accent); font-weight: 700; }
@@ -587,9 +590,42 @@ details.sub .btn { margin-top: 8px; }
   .mode-card { padding: 36px 16px; }
   .hero-cards { height: 190px; }
   .hero-cards img { width: 110px; height: 183px; }
-  .card-read { grid-template-columns: 96px 1fr; }
+  .card-top { grid-template-columns: 96px minmax(0, 1fr); }
   .thumb { width: 96px; }
   #setup { max-width: 760px; margin: 0 auto; }
+}
+/* PC 가로 모드 (1024px 이상): 준비 2단, 뽑기·펼치기 와이드(+상담자용 2단), 결과 카드 2열·하단 2열 */
+@media (min-width: 1024px) {
+  main { max-width: 1180px; }
+
+  /* 1) 준비 화면: 왼쪽(1. 고민 + 2. 질문) / 오른쪽(3. 카드 배열 + 옵션 + 카드 섞기) */
+  #setup { max-width: none; }
+  #setup .setup-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  #setup .setup-col > .step:first-child,
+  #setup .setup-col > div:first-child > .step:first-child { margin-top: 8px; }
+  /* 화면보다 길어지면(10장 배열 등) 고정된 채 '카드 섞기'가 화면 밖에 묻히지 않도록 열 안에서 스크롤.
+     padding/margin 4px: 입력칸 포커스 테두리가 스크롤 영역에 잘리지 않게 */
+  #setup .setup-right { position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding: 4px; margin: -4px; }
+  #setup .setup-right .pos-list { grid-template-columns: 1fr; }
+  #setup .setup-right .deck-opt { margin-top: 16px; }
+  #setup .setup-right .options { margin: 16px 0; }
+  /* 탄생 카드는 배열 영역이 숨겨지므로 가운데 1열로 복귀 */
+  #setup.is-birth { max-width: 760px; margin: 0 auto; }
+  #setup.is-birth .setup-grid { display: block; }
+  #setup.is-birth .setup-right { position: static; max-height: none; overflow: visible; padding: 0; margin: 0; }
+
+  /* 2) 카드 펼치기: 상담자용은 왼쪽 카드 배열 / 오른쪽 리딩 도우미 나란히 */
+  body[data-mode="counselor"] .reveal-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr); gap: 28px; align-items: start; }
+  body[data-mode="counselor"] #revealHelper { margin-top: 0; position: sticky; top: 72px; max-height: calc(100vh - 96px); overflow-y: auto; }
+  body[data-mode="counselor"] #revealHelper:empty { display: none; }
+
+  /* 3) 해석 결과: 카드 2열 그리드 + 하단 요약 2열 */
+  .result-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; align-items: start; }
+  .result-cards .box { margin-bottom: 0; }
+  .result-cards.single { grid-template-columns: minmax(0, 760px); justify-content: center; }
+  .result-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 12px; align-items: stretch; }
+  .result-foot .box { margin-bottom: 0; }
+  .result-foot > :only-child { grid-column: 1 / -1; }
 }
 /* 모션 끄기: 앱 설정 '끄기' 또는 (설정 '자동' + 기기의 동작 줄이기). 설정 '항상 켜기'(motion-on)면 기기 설정보다 우선 */
 html.motion-off *, html.motion-off *::before, html.motion-off *::after { animation: none !important; transition: none !important; }
@@ -602,10 +638,6 @@ html.motion-off *, html.motion-off *::before, html.motion-off *::after { animati
 .evidence li.used { background: rgba(255, 255, 255, .04); border-radius: 6px; padding: 2px 4px; margin-left: -4px; }
 .evidence .fid { font-style: normal; font-size: .68rem; padding: 0 5px; margin-right: 5px; border-radius: 4px; background: var(--accent); color: #1b1530; font-weight: 700; }
 .evidence li.used b::before { content: none; }
-/* 좁은 화면: 펼친 자료 근거는 왼쪽 카드 그림 칸 아래까지 넓게 (72px 칸 + 14px 간격) */
-@media (max-width: 560px) {
-  .card-read .evidence ul { margin-left: -86px; padding-left: 22px; }
-}
 .pic-read b .src-badge { margin: 0 0 0 6px; font-weight: 400; vertical-align: 1px; }
 
 /* 역방향: 섞는 동안 거꾸로 놓이게 될 카드가 빙글 돎 */
@@ -667,67 +699,73 @@ html.motion-off .deck-card.spin { animation: none; }
 
     <!-- 2. 준비: 주제·질문·스프레드 -->
     <section class="screen" id="setup">
-      <h2 class="step"><span>1</span>어떤 고민인가요?</h2>
-      <div class="topic-picker">
-        <div class="cat-tabs" id="topicCats" role="group" aria-label="고민 분야"></div>
-        <p class="hint topic-hint" id="topicHint"></p>
-        <div class="topic-sub-wrap" id="topicSubWrap" aria-hidden="true">
-          <div class="topic-sub-inner">
-            <div class="topic-sub-box">
-              <div class="folder-title" id="topicFolderTitle"></div>
-              <div class="chips" id="topicList"></div>
+      <div class="setup-grid">
+        <div class="setup-col setup-left">
+          <h2 class="step"><span>1</span>어떤 고민인가요?</h2>
+          <div class="topic-picker">
+            <div class="cat-tabs" id="topicCats" role="group" aria-label="고민 분야"></div>
+            <p class="hint topic-hint" id="topicHint"></p>
+            <div class="topic-sub-wrap" id="topicSubWrap" aria-hidden="true">
+              <div class="topic-sub-inner">
+                <div class="topic-sub-box">
+                  <div class="folder-title" id="topicFolderTitle"></div>
+                  <div class="chips" id="topicList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="birthBox" class="panel hidden">
+            <label class="field-label" for="birthY">생년월일 (양력)</label>
+            <div class="birth-row" id="birthRow">
+              <input id="birthY" class="input" inputmode="numeric" maxlength="4" placeholder="2010" autocomplete="off" aria-label="태어난 해 (4자리)"><span>년</span>
+              <input id="birthM" class="input" inputmode="numeric" maxlength="2" placeholder="5" autocomplete="off" aria-label="태어난 달"><span>월</span>
+              <input id="birthD" class="input" inputmode="numeric" maxlength="2" placeholder="17" autocomplete="off" aria-label="태어난 날"><span>일</span>
+            </div>
+            <p class="hint" id="birthHint">연·월·일을 모두 더해 나의 탄생 카드를 찾아요.</p>
+          </div>
+
+          <div id="questionBox">
+            <h2 class="step"><span>2</span>질문을 적어 보세요 <small>(선택)</small></h2>
+            <textarea id="question" class="input" rows="3" maxlength="300"
+              placeholder="예) 친구와 화해하려면 어떻게 해야 할까?"></textarea>
+            <div class="counselor-only">
+              <label class="field-label" for="clientInfo">내담자 정보 <small>(선택 · 이름 대신 별칭)</small></label>
+              <input id="clientInfo" class="input" maxlength="80" placeholder="예) 중2, 최근 교우관계 스트레스">
             </div>
           </div>
         </div>
-      </div>
 
-      <div id="birthBox" class="panel hidden">
-        <label class="field-label" for="birthY">생년월일 (양력)</label>
-        <div class="birth-row" id="birthRow">
-          <input id="birthY" class="input" inputmode="numeric" maxlength="4" placeholder="2010" autocomplete="off" aria-label="태어난 해 (4자리)"><span>년</span>
-          <input id="birthM" class="input" inputmode="numeric" maxlength="2" placeholder="5" autocomplete="off" aria-label="태어난 달"><span>월</span>
-          <input id="birthD" class="input" inputmode="numeric" maxlength="2" placeholder="17" autocomplete="off" aria-label="태어난 날"><span>일</span>
-        </div>
-        <p class="hint" id="birthHint">연·월·일을 모두 더해 나의 탄생 카드를 찾아요.</p>
-      </div>
+        <div class="setup-col setup-right">
+          <div id="spreadBox">
+            <h2 class="step"><span>3</span>카드 배열</h2>
+            <select id="spread" class="input"></select>
+            <div id="choiceBox" class="choice-box hidden">
+              <label><span class="ab">A</span><input id="choiceA" class="input" maxlength="30" placeholder="예) 학원 다니기"></label>
+              <label><span class="ab">B</span><input id="choiceB" class="input" maxlength="30" placeholder="예) 혼자 공부하기"></label>
+            </div>
+            <div class="spread-info">
+              <p class="spread-guide" id="spreadGuide"></p>
+              <ol class="pos-list" id="spreadPreview"></ol>
+            </div>
+          </div>
 
-      <div id="questionBox">
-        <h2 class="step"><span>2</span>질문을 적어 보세요 <small>(선택)</small></h2>
-        <textarea id="question" class="input" rows="3" maxlength="300"
-          placeholder="예) 친구와 화해하려면 어떻게 해야 할까?"></textarea>
-        <div class="counselor-only">
-          <label class="field-label" for="clientInfo">내담자 정보 <small>(선택 · 이름 대신 별칭)</small></label>
-          <input id="clientInfo" class="input" maxlength="80" placeholder="예) 중2, 최근 교우관계 스트레스">
-        </div>
-      </div>
+          <div class="deck-opt" id="deckOpt">
+            <span class="field-label">사용할 카드</span>
+            <div class="seg" id="deckSeg" role="radiogroup" aria-label="사용할 카드">
+              <button data-deck="all" role="radio">전체 <small>78</small></button><button data-deck="major" role="radio">메이저 <small>22</small></button><button data-deck="minor" role="radio">마이너 <small>56</small></button>
+            </div>
+            <p class="hint" id="deckHint"></p>
+          </div>
+          <div class="options">
+            <label class="switch"><input type="checkbox" id="optReversed"><span></span>역방향 카드 사용</label>
+            <label class="switch counselor-only"><input type="checkbox" id="optBrief"><span></span>간단 응답</label>
+          </div>
+          <p class="hint rev-hint" id="revHint"></p>
 
-      <div id="spreadBox">
-        <h2 class="step"><span>3</span>카드 배열</h2>
-        <select id="spread" class="input"></select>
-        <div id="choiceBox" class="choice-box hidden">
-          <label><span class="ab">A</span><input id="choiceA" class="input" maxlength="30" placeholder="예) 학원 다니기"></label>
-          <label><span class="ab">B</span><input id="choiceB" class="input" maxlength="30" placeholder="예) 혼자 공부하기"></label>
-        </div>
-        <div class="spread-info">
-          <p class="spread-guide" id="spreadGuide"></p>
-          <ol class="pos-list" id="spreadPreview"></ol>
+          <button class="btn primary big" id="btnStart">카드 섞기</button>
         </div>
       </div>
-
-      <div class="deck-opt" id="deckOpt">
-        <span class="field-label">사용할 카드</span>
-        <div class="seg" id="deckSeg" role="radiogroup" aria-label="사용할 카드">
-          <button data-deck="all" role="radio">전체 <small>78</small></button><button data-deck="major" role="radio">메이저 <small>22</small></button><button data-deck="minor" role="radio">마이너 <small>56</small></button>
-        </div>
-        <p class="hint" id="deckHint"></p>
-      </div>
-      <div class="options">
-        <label class="switch"><input type="checkbox" id="optReversed"><span></span>역방향 카드 사용</label>
-        <label class="switch counselor-only"><input type="checkbox" id="optBrief"><span></span>간단 응답</label>
-      </div>
-      <p class="hint rev-hint" id="revHint"></p>
-
-      <button class="btn primary big" id="btnStart">카드 섞기</button>
     </section>
 
     <!-- 3. 카드 뽑기 -->
@@ -759,14 +797,18 @@ html.motion-off .deck-card.spin { animation: none; }
 
     <!-- 4. 카드 펼치기 -->
     <section class="screen" id="reveal">
-      <p class="draw-guide" id="revealGuide">카드를 눌러 한 장씩 뒤집어 보세요</p>
-      <div class="spread-grid" id="spreadGrid"></div>
-      <div class="row-btns">
-        <button class="btn ghost" id="btnFlipAll">모두 뒤집기</button>
-        <button class="btn ghost hidden" id="btnExtra">＋ 한 장 더</button>
-        <button class="btn primary" id="btnInterpret" disabled>해석 보기</button>
+      <div class="reveal-layout">
+        <div class="reveal-main">
+          <p class="draw-guide" id="revealGuide">카드를 눌러 한 장씩 뒤집어 보세요</p>
+          <div class="spread-grid" id="spreadGrid"></div>
+          <div class="row-btns">
+            <button class="btn ghost" id="btnFlipAll">모두 뒤집기</button>
+            <button class="btn ghost hidden" id="btnExtra">＋ 한 장 더</button>
+            <button class="btn primary" id="btnInterpret" disabled>해석 보기</button>
+          </div>
+        </div>
+        <div id="revealHelper"></div>
       </div>
-      <div id="revealHelper"></div>
     </section>
 
     <!-- 5. 결과 -->
@@ -2304,7 +2346,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
 
     const tc = $('#topicCats');
     tc.innerHTML = cats.map(cat =>
-      `<button class="cat-btn" aria-controls="topicSubWrap" aria-expanded="false" data-cat="${esc(cat)}"><span class="cat-icon">${CAT_SVG[cat] || CAT_SVG['기타']}</span><span class="cat-label">${esc(cat)}</span></button>`).join('');
+      `<button class="cat-btn" aria-controls="topicSubWrap" aria-expanded="false" data-cat="${esc(cat)}"><span class="cat-icon">${CAT_SVG[cat] || CAT_SVG['기타']}</span><span class="cat-label">${esc(cat).replace(/·/g, '·<wbr>')}</span></button>`).join('');
     tc.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => toggleCategory(b.dataset.cat));
     updateCatStates();
     renderSubTopics(false);
@@ -2442,6 +2484,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
   $('#optReversed').addEventListener('change', renderRevHint);
   function updateSetupVisibility() {
     const isBirth = S.topic && S.topic.id === 'birth';
+    $('#setup').classList.toggle('is-birth', !!isBirth); // PC 2단 모드에서 탄생 카드는 가운데 1열로
     $('#deckOpt').classList.toggle('hidden', !!isBirth); // 탄생 카드는 항상 메이저로 계산
     $('#birthBox').classList.toggle('hidden', !isBirth);
     $('#spreadBox').classList.toggle('hidden', !!isBirth);
@@ -3356,12 +3399,19 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
       // 그림 읽기: AI가 쓴 그림 설명(없으면 카드의 그림 묘사)을 해석 위에 보여 줌
       const pic = (dc[i] || {}).picture || c.pic;
       return `<div class="box card-read">
-        <button class="thumb" data-zoom="${i}" aria-label="${esc(c.name)} 그림 크게 보기"><img class="${p.rev ? 'rev' : ''}" src="${c.img}" alt=""><span class="zoom-hint">🔍</span></button>
-        <div><div class="pos">${i + 1}. ${esc(S.spread.pos[i])}</div>
-          ${(S.spread.desc || [])[i] ? `<div class="pdesc">${esc(S.spread.desc[i])}</div>` : ''}
+        <div class="card-top">
+          <button class="thumb" data-zoom="${i}" aria-label="${esc(c.name)} 그림 크게 보기"><img class="${p.rev ? 'rev' : ''}" src="${c.img}" alt=""><span class="zoom-hint">🔍</span></button>
+          <div class="card-meta">
+            <div class="pos">${i + 1}. ${esc(S.spread.pos[i])}</div>
+            ${(S.spread.desc || [])[i] ? `<div class="pdesc">${esc(S.spread.desc[i])}</div>` : ''}
+            <div class="nm">${esc(c.name)}${p.rev ? '<span class="badge-rev">역방향</span>' : ''}</div>
+            <div class="kw">${esc(p.rev ? c.rev : c.up)}</div>${oppHtml(p)}
+          </div>
+        </div>
+        <div class="card-body">
           ${pic ? `<div class="pic-read"><b>🖼️ 그림 읽기${(dc[i] || {})._fbPic && r.ai ? ' <span class="src-badge" title="AI 문장이 자료 검사를 통과하지 못해 자료 원문을 그대로 보여 줘요">📖 자료 원문</span>' : ''}</b>${esc(pic)}</div>` : ''}
-          <div class="nm">${esc(c.name)}${p.rev ? '<span class="badge-rev">역방향</span>' : ''}</div>
-          <div class="kw">${esc(p.rev ? c.rev : c.up)}</div>${oppHtml(p)}${(dc[i] || {})._fb && r.ai ? '<span class="src-badge" title="AI 문장이 자료 검사를 통과하지 못해 자료 원문을 그대로 보여 줘요">📖 자료 원문</span>' : ''}${inner}${evidenceHtml(i)}</div></div>`;
+          ${(dc[i] || {})._fb && r.ai ? '<span class="src-badge" title="AI 문장이 자료 검사를 통과하지 못해 자료 원문을 그대로 보여 줘요">📖 자료 원문</span>' : ''}${inner}${evidenceHtml(i)}
+        </div></div>`;
     };
     // 자료 근거: 이 카드에 쓰인 데이터베이스 문장 (AI가 쓴 번호는 강조)
     const evidenceHtml = i => {
@@ -3373,31 +3423,36 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
         <ul>${facts.map(f => `<li class="${used.has(f.id) ? 'used' : ''}">${used.has(f.id) ? `<em class="fid">${esc(f.id)}</em>` : ''}<b>${esc(f.label)}</b> ${esc(f.text)}</li>`).join('')}</ul></details>`;
     };
     const dc = alignCards(d.cards);
+    const singleCls = S.picks.length === 1 ? ' single' : '';
     let html = '';
     if (!isCounselor()) {
       const gen = S.mode === 'general';
       if (d.one_line) html += `<div class="box lead one-line"><h3>✨ 한 줄 리딩</h3><p>${esc(d.one_line)}</p></div>`;
-      html += S.picks.map((_, i) => cardItem(i, `<p>${esc((dc[i] || {}).message || '')}</p>`)).join('');
-      if (d.action) html += `<div class="box"><h3>${gen ? '🧭 지금 해 볼 것' : '🌱 오늘 해 볼 일'}</h3><p>${esc(d.action)}</p></div>`;
-      if (d.cheer) html += `<div class="box lead"><h3>${gen ? '🌙 마무리 한마디' : '💌 응원 한마디'}</h3><p>${esc(d.cheer)}</p></div>`;
+      html += `<div class="result-cards${singleCls}">` + S.picks.map((_, i) => cardItem(i, `<p>${esc((dc[i] || {}).message || '')}</p>`)).join('') + '</div>';
+      const foot = [];
+      if (d.action) foot.push(`<div class="box"><h3>${gen ? '🧭 지금 해 볼 것' : '🌱 오늘 해 볼 일'}</h3><p>${esc(d.action)}</p></div>`);
+      if (d.cheer) foot.push(`<div class="box lead"><h3>${gen ? '🌙 마무리 한마디' : '💌 응원 한마디'}</h3><p>${esc(d.cheer)}</p></div>`);
+      if (foot.length) html += `<div class="result-foot">${foot.join('')}</div>`;
     } else {
       if (S.client) html += `<p class="note">내담자: ${esc(S.client)}</p>`;
       if (d.one_line) html += `<div class="box lead one-line"><h3>🗣️ 한 줄 리딩 <small>내담자에게 읽어 주세요</small></h3><p>${esc(d.one_line)}</p></div>`;
       if (d.overview) html += `<div class="box"><h3>🔎 전체 흐름</h3><p>${esc(d.overview)}</p></div>`;
-      html += S.picks.map((_, i) => {
+      html += `<div class="result-cards${singleCls}">` + S.picks.map((_, i) => {
         const x = dc[i] || {};
         return cardItem(i, `<p>${esc(x.interpretation || '')}</p>${x.counseling_point ? `<div class="point">${esc(x.counseling_point)}</div>` : ''}`);
-      }).join('');
+      }).join('') + '</div>';
       if (d.connections) html += `<div class="box"><h3>🔗 카드 간 연결</h3><p>${esc(d.connections)}</p></div>`;
-      if (Array.isArray(d.questions) && d.questions.length) html += `<div class="box"><h3>💬 탐색 질문</h3><ol class="qlist">${d.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>`;
-      if (d.action) html += `<div class="box lead"><h3>🎯 함께 정할 행동 하나</h3><p>${esc(d.action)}</p></div>`;
+      const foot = [];
+      if (Array.isArray(d.questions) && d.questions.length) foot.push(`<div class="box"><h3>💬 탐색 질문</h3><ol class="qlist">${d.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ol></div>`);
+      if (d.action) foot.push(`<div class="box lead"><h3>🎯 함께 정할 행동 하나</h3><p>${esc(d.action)}</p></div>`);
+      if (foot.length) html += `<div class="result-foot">${foot.join('')}</div>`;
       if (d.cautions) html += `<div class="box"><h3>📌 해석 유의점</h3><p>${esc(d.cautions)}</p></div>`;
       html += helperHtml(true); // 리딩 도우미 (접힌 상태)
     }
     if (r.note) html += `<p class="note">${esc(r.note)}</p>`;
     html += `<p class="note">타로는 예언이 아니라 생각을 정리하는 도구예요.</p>`;
     body.innerHTML = html;
-    M.stagger($$('#resultHead > *, #crisisBox > *, #resultBody > *'), { delay: 110, y: 26, duration: 600, max: 1600 });
+    M.stagger($$('#resultHead > *, #crisisBox > *, #resultBody > .box, #resultBody .result-cards > *, #resultBody .result-foot > *, #resultBody > details'), { delay: 90, y: 24, duration: 560, max: 1600 });
     $$('#resultBody .thumb').forEach(t => {
       M.tilt(t, 18);
       t.onclick = () => zoomCard(Number(t.dataset.zoom));
