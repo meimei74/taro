@@ -166,64 +166,56 @@ h2 { font-size: 1.15rem; margin: 24px 0 10px; }
   display: grid; place-items: center; font-size: 0.8rem; font-weight: 800; flex: none;
 }
 .topic-picker { margin-bottom: 4px; }
-/* 휴대폰 바탕화면 스타일: PC 7열(좌우 꽉 차게 1줄), 모바일 4열 */
-.cat-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px 8px; padding: 4px; }
-.cat-btn, .chip {
+/* 타로 미니카드 스타일 분야 그리드: PC 7열(좌우 꽉 차게 1줄), 모바일 4열 */
+.cat-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.cat-btn {
   position: relative; overflow: hidden;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
-  padding: 6px 4px; border-radius: 14px; border: 0; background: transparent;
-  text-align: center; min-height: 44px;
-  transition: transform .15s ease, background .2s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  padding: 13px 6px 11px; border-radius: 14px; min-height: 82px;
+  border: 1px solid var(--line);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02));
+  text-align: center;
+  transition: transform .16s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
-/* 분야 버튼은 위 여백을 넉넉히: 열린 아이콘(위로 2px + 1.04배)의 우상단 배지 점이 overflow:hidden(물결 효과용)에 잘리지 않게 */
-.cat-btn { padding-top: 10px; }
-.cat-btn:active, .chip:active { transform: scale(0.94); }
-.cat-btn:hover, .chip:hover { background: rgba(255, 255, 255, 0.05); }
-.app-tile {
-  position: relative; flex: none;
-  width: 56px; height: 56px; border-radius: 16px;
-  display: grid; place-items: center; font-size: 1.65rem; line-height: 1;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+/* 타로 카드 안쪽 얇은 테두리 프레임 */
+.cat-btn::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.065); pointer-events: none;
+  transition: border-color .2s ease;
 }
-.app-tile::before {
-  content: ""; position: absolute; inset: 0 0 50% 0; border-radius: 15px 15px 40% 40% / 15px 15px 10px 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0));
-  pointer-events: none;
+.cat-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035));
 }
-.app-label {
-  font-size: 0.8rem; font-weight: 600; line-height: 1.25; color: var(--text);
-  word-break: keep-all; max-width: 100%;
+.cat-btn:active { transform: scale(0.96); }
+.cat-icon {
+  width: 24px; height: 24px; display: grid; place-items: center; flex: none;
+  color: var(--accent); opacity: 0.9; transition: transform .2s ease, opacity .2s ease;
 }
-/* 분야별 앱 아이콘 그라데이션 */
-[data-ck="rel"] .app-tile  { background: linear-gradient(145deg, #5b8def, #3a5fc8); }
-[data-ck="love"] .app-tile { background: linear-gradient(145deg, #f778a1, #cf467a); }
-[data-ck="work"] .app-tile { background: linear-gradient(145deg, #56b89e, #2d8774); }
-[data-ck="life"] .app-tile { background: linear-gradient(145deg, #7ec86b, #459247); }
-[data-ck="mind"] .app-tile { background: linear-gradient(145deg, #a78bfa, #6d52c9); }
-[data-ck="flow"] .app-tile { background: linear-gradient(145deg, #f3a953, #cf7926); }
-[data-ck="etc"] .app-tile  { background: linear-gradient(145deg, #63b3ed, #3979b8); }
-
-.cat-btn.open .app-tile {
-  transform: translateY(-2px) scale(1.04);
+.cat-icon svg { width: 22px; height: 22px; display: block; }
+.cat-label {
+  font-size: 0.82rem; font-weight: 600; line-height: 1.25; color: var(--text);
+  word-break: keep-all; max-width: 100%; letter-spacing: -0.01em;
+}
+.cat-btn.open {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2.5px var(--accent), 0 8px 18px rgba(0, 0, 0, 0.42);
+  background: linear-gradient(165deg, var(--accent-soft), rgba(255, 255, 255, 0.04));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-.cat-btn.open .app-label { color: var(--accent); }
-/* 선택된 주제가 속한 분야 아이콘 우측 상단 배지 점 */
-.cat-btn.has-pick .app-tile::after {
-  content: ""; position: absolute; top: -4px; right: -4px;
-  width: 12px; height: 12px; border-radius: 50%;
-  background: var(--accent); border: 2px solid var(--bg);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+.cat-btn.open::before { border-color: var(--accent); opacity: 0.45; }
+.cat-btn.open .cat-icon { transform: translateY(-1px) scale(1.08); opacity: 1; }
+.cat-btn.open .cat-label { color: var(--accent); font-weight: 700; }
+/* 선택된 주제가 속한 분야 표시: 카드 우상단 작은 별 점 */
+.cat-btn.has-pick::after {
+  content: ""; position: absolute; top: 8px; right: 8px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 8px var(--accent);
 }
 
-.topic-hint { margin: 6px 4px 0; text-align: center; }
+.topic-hint { margin: 8px 2px 0; text-align: center; }
 /* 주제 없이 시작을 누르면 분야 영역을 잠깐 강조 (모션을 꺼도 테두리는 보임) */
 /* outline 대신 box-shadow: 구형 Safari에서도 둥근 모서리를 따름 */
-.topic-picker.nudge .cat-tabs { border-radius: 18px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); animation: catNudge .5s ease 2; }
+.topic-picker.nudge .cat-tabs { border-radius: 16px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); animation: catNudge .5s ease 2; }
 @keyframes catNudge { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 10px var(--accent-soft); } }
 
 /* 하단 폴더 스타일 패널 */
@@ -235,34 +227,63 @@ h2 { font-size: 1.15rem; margin: 24px 0 10px; }
 .topic-sub-inner { overflow: hidden; min-height: 0; }
 .topic-sub-wrap:not(.open) .topic-sub-inner { visibility: hidden; }
 .topic-sub-box {
-  padding: 14px 12px 16px; border-radius: 24px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  padding: 14px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .folder-title {
-  text-align: center; font-size: 0.88rem; font-weight: 700; color: var(--text);
-  margin: 0 0 12px; letter-spacing: 0.02em; opacity: 0.92;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 0.84rem; font-weight: 700; color: var(--accent);
+  margin: 0 0 11px; letter-spacing: 0.04em;
 }
-.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
-.topic-sub-box .chip .app-tile {
-  width: 52px; height: 52px; border-radius: 15px; font-size: 1.5rem;
+.folder-title::before, .folder-title::after {
+  content: ""; flex: 1; max-width: 48px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line));
 }
-.chip.on .app-tile {
+.folder-title::after { background: linear-gradient(90deg, var(--line), transparent); }
+.folder-title svg { width: 15px; height: 15px; display: block; flex: none; }
+
+/* 폴더 안 세부 주제: 한눈에 읽히는 가로형 타로 버튼 (PC 3열, 모바일 2열) */
+.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.chip {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 12px; border-radius: 12px; min-height: 46px;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.035);
+  text-align: left; font-size: 0.9rem; font-weight: 500; line-height: 1.3;
+  transition: border-color .18s ease, background .18s ease, transform .14s ease, box-shadow .18s ease;
+}
+.chip:hover { border-color: rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.07); }
+.chip:active { transform: scale(0.97); }
+.chip-ico { flex: none; font-size: 1.05rem; line-height: 1; }
+.chip-txt { flex: 1; min-width: 0; word-break: keep-all; }
+.chip.on {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2.5px var(--accent), 0 6px 16px rgba(0, 0, 0, 0.42);
-  transform: translateY(-2px) scale(1.05);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--text); font-weight: 700;
 }
-.chip.on .app-label { color: var(--accent); font-weight: 700; }
+/* ✦는 꾸밈: 선택 시 새로 생기면 글자 폭이 줄어 줄바꿈이 튈 수 있어 자리를 미리 잡아 두고 visibility로만 전환.
+   화면 읽기 프로그램이 버튼 이름에 넣지 않게 대체 텍스트를 비움(구형 브라우저는 첫 줄만 사용) */
+.chip::after {
+  content: "✦";
+  content: "✦" / "";
+  flex: none; font-size: 0.72rem; color: var(--accent); margin-left: 2px;
+  visibility: hidden; opacity: 0; transition: opacity .18s ease;
+}
+.chip.on::after { visibility: visible; opacity: 1; }
 
 @media (max-width: 600px) {
-  .cat-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
-  .app-tile { width: 52px; height: 52px; border-radius: 15px; font-size: 1.5rem; }
-  .app-label { font-size: 0.76rem; }
-  .topic-sub-box { padding: 12px 10px 14px; border-radius: 22px; }
-  .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 6px; }
-  .topic-sub-box .chip .app-tile { width: 48px; height: 48px; border-radius: 14px; font-size: 1.4rem; }
+  .cat-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .cat-btn { padding: 11px 4px 10px; min-height: 74px; gap: 5px; border-radius: 12px; }
+  .cat-btn::before { inset: 3px; border-radius: 9px; }
+  .cat-icon svg { width: 20px; height: 20px; }
+  .cat-label { font-size: 0.76rem; }
+  .cat-btn.has-pick::after { top: 6px; right: 6px; }
+  .topic-sub-box { padding: 12px 10px; border-radius: 16px; }
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .chip { padding: 10px; font-size: 0.85rem; gap: 6px; min-height: 44px; }
 }
 /* 상담자용 전용 요소: 상담자용이 아닐 때만 숨김 (.switch 의 display:flex 보다 우선해야 해서 !important) */
 body:not([data-mode="counselor"]) .counselor-only { display: none !important; }
@@ -2193,14 +2214,16 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
   function availableSpreads() {
     return SPREADS.filter(s => S.mode !== 'student' || s.student);
   }
-  const CAT_META = {
-    '관계': { icon: '🤝', key: 'rel' },
-    '애정': { icon: '💗', key: 'love' },
-    '학업·진로·일': { icon: '📚', key: 'work' },
-    '생활·건강': { icon: '🌿', key: 'life' },
-    '마음': { icon: '💭', key: 'mind' },
-    '선택·흐름': { icon: '⚖️', key: 'flow' },
-    '기타': { icon: '✨', key: 'etc' },
+  // 분야별 타로 선형 SVG 아이콘 (현재 테마의 --accent 색상을 따라 통일감 유지)
+  const catSvg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const CAT_SVG = {
+    '관계': catSvg('<circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/>'),
+    '애정': catSvg('<path d="M12 20.5S4 15.2 4 9.5A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8 2.7c0 5.7-8 11-8 11z"/>'),
+    '학업·진로·일': catSvg('<circle cx="12" cy="12" r="9"/><polygon points="15.8 8.2 13.5 13.5 8.2 15.8 10.5 10.5 15.8 8.2"/>'),
+    '생활·건강': catSvg('<path d="M5 19c2-9 9-14 15-14 0 6-5 13-14 14z"/><path d="M5 19c4-4 8-7 12-10"/>'),
+    '마음': catSvg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.4 6.4 0 0 0 10.5 10.5z"/>'),
+    '선택·흐름': catSvg('<path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 5.5a3 3 0 0 0 5 0L5 7z"/><path d="M19 7l-2.5 5.5a3 3 0 0 0 5 0L19 7z"/>'),
+    '기타': catSvg('<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>'),
   };
   function visibleTopics() {
     return TOPICS.filter(t => S.mode !== 'student' || t.student);
@@ -2248,11 +2271,11 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     const wasOpen = wrap.classList.contains('open');
     const before = wasOpen ? inner.offsetHeight : 0; // 전환 중이면 지금 보이는 높이에서 시작
     if (subAnim) { subAnim.cancel(); subAnim = null; } // 새 높이를 잴 때 이전 전환의 중간 높이가 섞이지 않게
-    const meta = CAT_META[cat] || { icon: '•', key: 'etc' };
-    $('#topicFolderTitle').innerHTML = `<span aria-hidden="true">${meta.icon}</span> ${esc(cat)}`;
+    const svg = CAT_SVG[cat] || CAT_SVG['기타'];
+    $('#topicFolderTitle').innerHTML = `${svg}<span>${esc(cat)}</span>`;
     tl.innerHTML = list.map(t => {
       const on = !!(S.topic && S.topic.id === t.id);
-      return `<button class="chip ${on ? 'on' : ''}" data-topic="${t.id}" data-ck="${meta.key}" aria-pressed="${on}"><span class="app-tile" aria-hidden="true">${t.icon}</span><span class="app-label">${esc(t.name)}</span></button>`;
+      return `<button class="chip ${on ? 'on' : ''}" data-topic="${t.id}" aria-pressed="${on}"><span class="chip-ico" aria-hidden="true">${t.icon}</span><span class="chip-txt">${esc(t.name)}</span></button>`;
     }).join('');
     tl.querySelectorAll('[data-topic]').forEach(b => b.onclick = () => pickTopic(b.dataset.topic));
     wrap.classList.add('open');
@@ -2279,10 +2302,8 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     else if (S.openCat && !cats.includes(S.openCat)) S.openCat = null;
 
     const tc = $('#topicCats');
-    tc.innerHTML = cats.map(cat => {
-      const meta = CAT_META[cat] || { icon: '•', key: 'etc' };
-      return `<button class="cat-btn" aria-controls="topicSubWrap" aria-expanded="false" data-cat="${esc(cat)}" data-ck="${meta.key}"><span class="app-tile" aria-hidden="true">${meta.icon}</span><span class="app-label">${esc(cat)}</span></button>`;
-    }).join('');
+    tc.innerHTML = cats.map(cat =>
+      `<button class="cat-btn" aria-controls="topicSubWrap" aria-expanded="false" data-cat="${esc(cat)}"><span class="cat-icon">${CAT_SVG[cat] || CAT_SVG['기타']}</span><span class="cat-label">${esc(cat)}</span></button>`).join('');
     tc.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => toggleCategory(b.dataset.cat));
     updateCatStates();
     renderSubTopics(false);
