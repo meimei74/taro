@@ -244,10 +244,11 @@ h2 { font-size: 1.15rem; margin: 24px 0 10px; }
 .folder-title::after { background: linear-gradient(90deg, var(--line), transparent); }
 .folder-title svg { width: 15px; height: 15px; display: block; flex: none; }
 
-/* 폴더 안 세부 주제: 한눈에 읽히는 가로형 타로 버튼 (PC 3열, 모바일 2열) */
-.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* 폴더 안 세부 주제: 한눈에 읽히는 가로형 타로 버튼 (PC 3열, 모바일 2열 / 3개 미만 줄은 가운데 정렬) */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chip {
   position: relative; overflow: hidden;
+  flex: 0 0 calc((100% - 17px) / 3); min-width: 0;
   display: flex; align-items: center; gap: 8px;
   padding: 11px 12px; border-radius: 12px; min-height: 46px;
   border: 1px solid var(--line); background: rgba(255, 255, 255, 0.035);
@@ -282,8 +283,8 @@ h2 { font-size: 1.15rem; margin: 24px 0 10px; }
   .cat-label { font-size: 0.76rem; }
   .cat-btn.has-pick::after { top: 6px; right: 6px; }
   .topic-sub-box { padding: 12px 10px; border-radius: 16px; }
-  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-  .chip { padding: 10px; font-size: 0.85rem; gap: 6px; min-height: 44px; }
+  .chips { gap: 7px; }
+  .chip { flex: 0 0 calc((100% - 7.5px) / 2); padding: 10px; font-size: 0.85rem; gap: 6px; min-height: 44px; }
 }
 /* 상담자용 전용 요소: 상담자용이 아닐 때만 숨김 (.switch 의 display:flex 보다 우선해야 해서 !important) */
 body:not([data-mode="counselor"]) .counselor-only { display: none !important; }
