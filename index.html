@@ -1541,7 +1541,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
 
   // 자리 이름으로 필요한 자료 고르기
   const POS_PERSON = /상대|그 사람|속마음|인물|그의|그녀|사람의 마음|배우자의 마음/;
-  const POS_ADVICE = /조언|해결|행동|할 것|방법|대처|열쇠|도움|극복|해 볼|조심|주의|필요한|보완|바꿀|지킬|방향/;
+  const POS_ADVICE = /조언|해결|행동|할 것|방법|대처|열쇠|도움|돕는|극복|해 볼|조심|주의|필요한|보완|바꿀|지킬|방향|내려놓/;
 
   /**
    * @returns [{ key, label, text, kind }]  kind: core|kw|pic|sym|area|person|num|advice
@@ -1560,8 +1560,10 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     };
 
     // 핵심 의미·조언은 자료에 따라 정/역으로 나뉘어 있음 (예전 형식의 글이면 그대로)
+    // 역방향 핵심 의미(core.rev)가 이미 있으면 정방향성 공통 메모(core.all: '완드(열정)+1…' 등)는 섞지 않음
     const byDir = o => typeof o === 'string' ? o : pick(o, rev);
-    const core = byDir(d.core), adviceText = byDir(d.advice);
+    const core = typeof d.core === 'string' ? d.core : (rev && d.core && d.core.rev ? d.core.rev : pick(d.core, rev));
+    const adviceText = byDir(d.advice);
     add('core', '핵심 의미', core);
     add('kw', `${dirKo} 키워드`, rev ? d.kw && d.kw.rev : d.kw && d.kw.up);
     // 역방향 카드: 본래 의미(정방향)를 함께 — "본래 ~한 카드인데, 지금은 ~한 상태"로 이어 쓰기 위해
@@ -1709,7 +1711,7 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     '역방향 카드에는 [본래 의미(정방향)] 자료가 함께 있다. 역방향 카드의 글은 "본래 ~한 카드인데, 지금은 ~한 상태예요"처럼 본래 의미 자료에서 역방향 자료로 이어서 쓴다. 중심은 역방향 자료이고, 본래 의미는 앞부분 한 구절로만 쓴다. "반대로", "오히려", "하지만 반대로" 같은 표현은 쓰지 않고 "~인데, 지금은 ~"으로 잇는다. 정방향 카드에는 정방향 자료만 쓴다.',
     '역방향은 나쁜 카드가 아니다. 본래 에너지가 막히거나, 지나치거나, 안으로 향한 상태로 전한다. 역방향 자료의 뜻은 그대로 전하되 겁주는 말투를 쓰지 않는다.',
     'picture는 그 카드의 [그림 장면]·[그림 상징] 자료만으로 쓴다: 그림 속 요소 → 자료에 적힌 그 요소의 뜻. 자료에 없는 그림 요소를 지어내지 않는다.',
-    'one_line은 각 카드 글(message 또는 interpretation)에 이미 쓴 구절을 그대로 가져와 이어 붙인다. 구절을 다른 낱말로 바꾸거나("극복하면", "차근차근", "나만의 길" 같은 새 표현) 새 의미를 더하지 않는다. 카드 이름은 넣지 않는다.',
+    'one_line은 네가 각 카드 글(message 또는 interpretation)에 이미 쓴 문장에서 구절을 그대로 가져와 2문장으로 잇는다. 키워드("완전한 종결", "불확실성" 등)만 따로 늘어놓지 말고, 카드 글에서 그 뜻을 문장으로 풀어 쓴 구절을 고른다. 학생용·일반용은 중학생도 한 번에 이해할 수 있는 구절을 고른다. 카드 글에 없는 새 낱말로 바꿔 말하지 않고, 자료에 없는 새 의미를 더하지 않으며, 카드 이름은 넣지 않는다. action에 쓸 조언 문장은 one_line에 되풀이하지 않는다.',
     'action은 [조언 / 리딩 포인트] 자료 가운데 질문에 가장 맞는 문장 하나를 골라, 그 문장의 낱말을 그대로 쓰고 끝맺음만 "~해 보세요"(상담자용은 "~하도록 돕습니다" 등)로 바꾼다. 여러 조언을 섞거나, 구체적인 방법·때·대상("잠시 멈춰", "동료와", "건강검진", "전문가 상담")을 새로 붙이지 않는다. 조언 자료가 질문과 맞지 않으면 같은 카드의 다른 자료 문장 하나로 같은 방법을 쓴다. action_src에는 그 자료 번호를 적는다.',
     '건강 자료는 질병을 진단하거나 예측하는 말로 쓰지 않는다. "자료에서는 ~ 쪽을 주의하라고 해요"처럼 자료의 주의 사항으로만 전한다.',
     '자료에 질문·주제(예: 부부, 커플, 솔로, 학업 등)와 맞지 않거나 듣는 사람에게 적절하지 않은 문장(예: 부부 주제에 짝사랑·프러포즈 언급)이 섞여 있으면 그 문장은 빼고 주제에 맞는 문장만 쓴다.',
@@ -3267,22 +3269,11 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
     };
     const kwClean = i => first(kwFact(i) ? kwFact(i).text : p.cards[i].keywords).replace(/\([^)]*\)\s*/g, '').trim();
 
-    // 한 줄 리딩: 자리별 나열 대신 배열의 앞·중간·끝 카드를 하나의 흐름 문장으로 연결 (1장~11장 공통)
-    const act = kwClean(n - 1);
-    const k0 = kwClean(0), kLast = kwClean(n - 1);
-    const midIdx = n >= 3 ? Math.floor((n - 1) / 2) : -1;
-    const kMid = midIdx >= 0 ? kwClean(midIdx) : '';
-    let one;
-    if (n === 1) {
-      one = `'${p.cards[0].position}' 자리에서는 '${k0}'의 흐름이 가장 중심에 놓여 있어요.`;
-    } else if (n === 2) {
-      one = `먼저 '${p.cards[0].position}'에서는 '${k0}'${jo(k0, '이', '가')} 드러나고, '${p.cards[1].position}' 쪽으로는 '${kLast}'${jo(kLast, '으로', '로')} 이어지는 흐름이에요.`;
-    } else {
-      // 마지막 카드 키워드가 부정적(예: '무모')일 수 있어 "살려라" 같은 권유나 자료에 없는 말('균형')은 붙이지 않음
-      one = `지금은 '${p.cards[0].position}'의 '${k0}'에서 출발해 '${p.cards[midIdx].position}'의 '${kMid}'${jo(kMid, '을', '를')} 거쳐 가는 흐름이에요. ` +
-        `'${p.cards[n - 1].position}' 자리에는 '${kLast}'${jo(kLast, '이', '가')} 놓여 있어요.`;
-    }
-    const oneSrc = ids((n === 1 ? [0] : n === 2 ? [0, 1] : [0, midIdx, n - 1]).map(i => kwFact(i)));
+    const POS_ADV = /조언|해결|행동|할 것|방법|대처|열쇠|도움|돕는|극복|해 볼|조심|주의|필요한|보완|바꿀|지킬|방향|내려놓/;
+    const maxChars = student ? 170 : p.brief ? 120 : 240;
+    const maxSents = student ? 3 : p.brief ? 2 : 3;
+    const kwLimit = student ? 4 : 5;
+    const fin = t => { t = String(t).trim(); return /[.!?)]$/.test(t) ? t : t + '.'; }; // 문장 끝 마침표 통일
 
     const ENDING = { wands: '움직이는', cups: '느끼는', swords: '생각하는', pentacles: '현실로 만드는' };
     const chainTxt = A.chain.length >= 2
@@ -3292,20 +3283,15 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
       return `${r.map(c => c.ko).join(' → ')}: ${st.join(' → ')}${jo(st[st.length - 1], '으로', '로')} 이어져요.`;
     }).join(' ');
 
-    const POS_ADV = /조언|해결|행동|할 것|방법|대처|열쇠|도움|극복|해 볼|조심|주의|필요한|보완|바꿀|지킬|방향/;
-    const maxChars = student ? 170 : p.brief ? 120 : 240;
-    const maxSents = student ? 3 : p.brief ? 2 : 3;
-    const kwLimit = student ? 4 : 5;
-
+    const cardBodies = [];
     const cards = p.cards.map((c, i) => {
-      // 조언형 자리('필요한 것', '조언', '해결' 등)는 조언 자료를 우선해 자리 의미와 어긋나지 않게
+      // 조언형 자리('필요한 것', '조언', '해결', '돕는 힘', '내려놓을 것' 등)는 조언 자료를 우선해 자리 의미와 어긋나지 않게
       const isAdvPos = POS_ADV.test(c.position || '');
       const advList = fx(i, 'advice');
       // 인물 성향 자료는 정/역 구분이 없어 역방향 카드에 붙이면 뜻이 엇갈림(예: 역방향 소드 왕 + "지혜로운 리더형") → 정방향만
       const area = fx(i, 'area').concat(c.reversed ? [] : fx(i, 'person'));
       const main = isAdvPos && advList.length ? advList : (area.length ? area : fx(i, 'core'));
       const k = kwFact(i);
-      const fin = t => { t = String(t).trim(); return /[.!?)]$/.test(t) ? t : t + '.'; }; // 문장 끝 마침표 통일
       const base = c.reversed && !isAdvPos ? fx(i, 'base').find(f => /핵심/.test(f.label)) : null;
       // 본래 의미 첫 문장을 48자 안에서 낱말 단위로 줄임 (실제로 줄였을 때만 …)
       const base0 = base ? String(base.text).split(/[.。]/)[0].trim() : '';
@@ -3314,6 +3300,11 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
       const baseTxt = baseShort ? `본래 의미는 "${baseShort}"인데, 지금은 카드가 거꾸로 놓여 있어요. ` : '';
       const rawBody = main.map(f => fin(f.text)).join(' ');
       const bodyTxt = trimText(rawBody, Math.max(90, maxChars - baseTxt.length), maxSents);
+      // 한 줄 리딩용: 조언형 자리는 본문이 조언이라 '지금 해 볼 것'과 겹침 → 주제·핵심 자료 쪽을 따로 보관
+      const topicFact = (area.length ? area : fx(i, 'core'))[0];
+      cardBodies.push(isAdvPos && advList.length && topicFact
+        ? { text: fin(topicFact.text), fact: topicFact }
+        : { text: bodyTxt, fact: main[0] || k });
       const kwShort = k ? k.text.split(/,\s*/).slice(0, kwLimit).join(', ') : ''; // 핵심 키워드만 간결히 (전체는 📖 자료 근거에)
       const text = baseTxt + bodyTxt + (kwShort ? ` (핵심 키워드: ${kwShort})` : '');
       const src = ids((base ? [base] : []).concat(main, k ? [k] : []));
@@ -3331,12 +3322,20 @@ window.TAROT_DB_DATA = {"cards":{"0":{"areas":{"love":{"main":{"up":"낭만적�
       };
     });
     // 행동: 조언 자리(없으면 마지막 카드)의 조언 자료
+    const act = kwClean(n - 1);
     let advIdx = n - 1;
     for (let i = n - 1; i >= 0; i--) if (fx(i, 'advice').length && POS_ADV.test(p.cards[i].position)) { advIdx = i; break; }
     const adv = fx(advIdx, 'advice')[0];
     const actionText = adv ? `${n > 1 ? `'${p.cards[advIdx].position}' 카드의 ` : ''}조언: ${trimText(adv.text, 120, 2)}`
       : `'${act}'${jo(act, '과', '와')} 관련된 작은 행동 하나를 골라 해 보세요.`;
     const actionSrc = ids([adv || kwFact(n - 1)]);
+
+    // 한 줄 리딩: 딱딱한 한자어 키워드 나열 대신, 첫 카드 1문장 + 마지막 카드 1문장으로 쉽게 풀어 요약
+    // 조언 문장은 아래 '지금 해 볼 것'(action)에 쓰므로 여기서는 쓰지 않음 (같은 문장이 두 번 나오지 않게)
+    const firstLine = i => trimText(cardBodies[i] ? cardBodies[i].text : '', 75, 1);
+    const last = n - 1;
+    const one = [0].concat(n > 1 ? [last] : []).map(i => `[${p.cards[i].position}] ${firstLine(i)}`).join(' ');
+    const oneSrc = [...new Set(ids([0, last].map(i => cardBodies[i] && cardBodies[i].fact)))];
 
     if (student) {
       return {
